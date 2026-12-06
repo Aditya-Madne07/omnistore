@@ -3,6 +3,7 @@
 A React e-commerce storefront for desk setup essentials: lamps, organisers, mats, notebooks and more. Built during the **SkillMe Internship Program** as a 4-week project, growing a little each week.
 
 > This is a practice store. There are no real payments or orders.
+**Live demo:** https://omnistore-mu.vercel.app
 
 ## Week 1: Product Grid with Components and Props
 
@@ -79,6 +80,6 @@ Then open the local URL shown in the terminal (usually http://localhost:5173).
 
 ## Author
 
-**Aditya Bhagwan Madne**
-B.Tech student, Ramdeobaba University, Nagpur
+**Aditya Bhagwan Madne**  
+B.Tech student, Ramdeobaba University, Nagpur  
 GitHub: [@Aditya-Madne07](https://github.com/Aditya-Madne07)
