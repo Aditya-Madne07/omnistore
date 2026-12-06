@@ -62,8 +62,7 @@ A React e-commerce storefront for desk setup essentials: lamps, organisers, mats
     npm install
     npm run dev
 
-Then open the local URL shown in the terminal (usually http://localhost:5173).
-
+The app starts on a local development server, and the terminal shows the address to open.
 ## What I learned
 
 - Breaking a page into small, reusable components
