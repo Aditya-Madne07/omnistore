@@ -1,16 +1,84 @@
-# React + Vite
+# DeskCraft (OmniStore)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A React e-commerce storefront for desk setup essentials: lamps, organisers, mats, notebooks and more. Built during the **SkillMe Internship Program** as a 4-week project, growing a little each week.
 
-Currently, two official plugins are available:
+> This is a practice store. There are no real payments or orders.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Week 1: Product Grid with Components and Props
 
-## React Compiler
+- Vite + React project set up from scratch
+- Reusable components: `Header`, `ProductCard`, `ProductGrid` and `Footer`
+- Product data kept in a local file (`src/data/products.js`) and rendered with `.map()` and unique `key` props
+- Every card gets its content through props, with no hard-coded product text
+- Responsive CSS Grid layout (4 columns on desktop, down to 2 on phones)
+- Stretch goals done: a `Footer` component and a "Sale" badge for products marked `onSale`
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Screenshots
 
-## Expanding the Oxlint configuration
+**Desktop: hero**
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+![Desktop hero](screenshots/desktop.png)
+
+**Desktop: product grid**
+
+![Desktop product grid](screenshots/desktop-grid.png)
+
+**Mobile**
+
+![Mobile view](screenshots/mobile.png)
+
+**Code structure**
+
+![Code view](screenshots/code.png)
+
+## Tech stack
+
+- React
+- Vite
+- CSS (Grid, custom properties, responsive media queries)
+- Google Fonts (Inter and Barlow Condensed)
+
+## Project structure
+
+    src/
+      components/
+        Header.jsx
+        ProductCard.jsx
+        ProductGrid.jsx
+        Footer.jsx
+      data/
+        products.js
+      App.jsx
+      App.css
+      index.css
+    public/
+      images/
+
+## Run it locally
+
+    git clone https://github.com/Aditya-Madne07/omnistore.git
+    cd omnistore
+    npm install
+    npm run dev
+
+Then open the local URL shown in the terminal (usually http://localhost:5173).
+
+## What I learned
+
+- Breaking a page into small, reusable components
+- Passing data from parent to child with props
+- Rendering lists with `.map()` and why keys matter
+- Designing a consistent layout with CSS Grid and CSS variables
+
+## Roadmap
+
+- [x] Week 1: Product grid, components and props
+- [ ] Week 2: Shopping cart and search with state
+- [ ] Week 3: Real products from an API, detail pages and routing
+- [ ] Week 4: Global cart with Context, validated checkout and deployment
+
+## Author
+
+**Aditya Bhagwan Madne**
+B.Tech student, Ramdeobaba University, Nagpur
+GitHub: [@Aditya-Madne07](https://github.com/Aditya-Madne07)
