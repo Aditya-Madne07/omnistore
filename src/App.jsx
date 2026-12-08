@@ -14,6 +14,7 @@ function App() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [sortBy, setSortBy] = useState("featured");
+  const [toast, setToast] = useState(null);
 
   // ---------- Cart handlers (always return a new array) ----------
   const handleAddToCart = (product) => {
@@ -37,6 +38,8 @@ function App() {
         },
       ];
     });
+
+    setToast({ id: Date.now(), text: `${product.title} added to your bag` });
   };
 
   const handleIncrease = (id) => {
@@ -211,6 +214,13 @@ function App() {
         onRemove={handleRemove}
         onClear={handleClearCart}
       />
+
+      {toast && (
+        <div key={toast.id} className="toast" role="status">
+          <span className="toast-tick">✓</span>
+          {toast.text}
+        </div>
+      )}
 
       <Footer />
     </>
