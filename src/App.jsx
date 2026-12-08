@@ -2,28 +2,30 @@ import { useState } from "react";
 import "./App.css";
 import Header from "./components/Header";
 import ProductGrid from "./components/ProductGrid";
+import Cart from "./components/Cart";
 import Footer from "./components/Footer";
 import { products } from "./data/products";
-import Cart from "./components/Cart";
 
 function App() {
+  // ---------- State ----------
   // Each cart item looks like { id, title, price, image, qty }
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [sortBy, setSortBy] = useState("featured");
 
+  // ---------- Cart handlers (always return a new array) ----------
   const handleAddToCart = (product) => {
     setCart((prevCart) => {
       const existing = prevCart.find((item) => item.id === product.id);
 
       if (existing) {
-        // Already in the bag: make a new array with qty + 1 for that item
         return prevCart.map((item) =>
           item.id === product.id ? { ...item, qty: item.qty + 1 } : item
         );
       }
 
-      // New item: make a new array with the item added at the end
       return [
         ...prevCart,
         {
@@ -49,7 +51,7 @@ function App() {
     setCart((prevCart) =>
       prevCart
         .map((item) => (item.id === id ? { ...item, qty: item.qty - 1 } : item))
-        .filter((item) => item.qty > 0) // qty 0 removes the item
+        .filter((item) => item.qty > 0)
     );
   };
 
@@ -59,13 +61,34 @@ function App() {
 
   const handleClearCart = () => setCart([]);
 
-  // Derived values: calculated on every render, never stored in state
+  // ---------- Derived values (recalculated on every render, never stored) ----------
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const cartTotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  // Derived value: recalculated on every render, never stored in state
-  const filteredProducts = products.filter((product) =>
-    product.title.toLowerCase().includes(search.trim().toLowerCase())
-  );
+
+  const categories = ["All", ...new Set(products.map((p) => p.category))];
+
+  const filteredProducts = products.filter((product) => {
+    const matchesSearch = product.title
+      .toLowerCase()
+      .includes(search.trim().toLowerCase());
+    const matchesCategory =
+      activeCategory === "All" || product.category === activeCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  // Sort a copy so the original array is never changed
+  const visibleProducts = [...filteredProducts].sort((a, b) => {
+    if (sortBy === "price-asc") return a.price - b.price;
+    if (sortBy === "price-desc") return b.price - a.price;
+    if (sortBy === "name") return a.title.localeCompare(b.title);
+    return 0; // "featured" keeps the original order
+  });
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setActiveCategory("All");
+    setSortBy("featured");
+  };
 
   return (
     <>
@@ -111,8 +134,20 @@ function App() {
               <h2 className="section-title">The desk edit</h2>
             </div>
             <span className="count">
-              {filteredProducts.length} of {products.length} products
+              {visibleProducts.length} of {products.length} products
             </span>
+          </div>
+
+          <div className="chips">
+            {categories.map((category) => (
+              <button
+                key={category}
+                className={`chip ${activeCategory === category ? "active" : ""}`}
+                onClick={() => setActiveCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
           </div>
 
           <div className="toolbar">
@@ -134,25 +169,38 @@ function App() {
                 </button>
               )}
             </div>
+
+            <select
+              className="sort"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sort products"
+            >
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to high</option>
+              <option value="price-desc">Price: High to low</option>
+              <option value="name">Name: A to Z</option>
+            </select>
           </div>
 
-          {filteredProducts.length === 0 ? (
+          {visibleProducts.length === 0 ? (
             <div className="no-results">
               <p className="no-results-title">No products found</p>
-              <p>Nothing matches "{search}". Try a different word.</p>
-              <button className="btn no-results-btn" onClick={() => setSearch("")}>
-                Clear search
+              <p>Nothing matches your search or filter. Try something else.</p>
+              <button className="btn no-results-btn" onClick={handleResetFilters}>
+                Reset filters
               </button>
             </div>
           ) : (
             <ProductGrid
-              products={filteredProducts}
+              products={visibleProducts}
               onAddToCart={handleAddToCart}
               cart={cart}
             />
           )}
         </section>
       </main>
+
       <Cart
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
@@ -163,6 +211,7 @@ function App() {
         onRemove={handleRemove}
         onClear={handleClearCart}
       />
+
       <Footer />
     </>
   );
