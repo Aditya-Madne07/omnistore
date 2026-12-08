@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "./App.css";
 import Header from "./components/Header";
 import ProductGrid from "./components/ProductGrid";
@@ -5,9 +6,63 @@ import Footer from "./components/Footer";
 import { products } from "./data/products";
 
 function App() {
+  // Each cart item looks like { id, title, price, image, qty }
+  const [cart, setCart] = useState([]);
+
+  const handleAddToCart = (product) => {
+    setCart((prevCart) => {
+      const existing = prevCart.find((item) => item.id === product.id);
+
+      if (existing) {
+        // Already in the bag: make a new array with qty + 1 for that item
+        return prevCart.map((item) =>
+          item.id === product.id ? { ...item, qty: item.qty + 1 } : item
+        );
+      }
+
+      // New item: make a new array with the item added at the end
+      return [
+        ...prevCart,
+        {
+          id: product.id,
+          title: product.title,
+          price: product.price,
+          image: product.image,
+          qty: 1,
+        },
+      ];
+    });
+  };
+
+  const handleIncrease = (id) => {
+    setCart((prevCart) =>
+      prevCart.map((item) =>
+        item.id === id ? { ...item, qty: item.qty + 1 } : item
+      )
+    );
+  };
+
+  const handleDecrease = (id) => {
+    setCart((prevCart) =>
+      prevCart
+        .map((item) => (item.id === id ? { ...item, qty: item.qty - 1 } : item))
+        .filter((item) => item.qty > 0) // qty 0 removes the item
+    );
+  };
+
+  const handleRemove = (id) => {
+    setCart((prevCart) => prevCart.filter((item) => item.id !== id));
+  };
+
+  const handleClearCart = () => setCart([]);
+
+  // Derived values: calculated on every render, never stored in state
+  const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
+  const cartTotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
   return (
     <>
-      <Header cartCount={0} />
+      <Header cartCount={cartCount} />
 
       <main>
         <section className="hero">
