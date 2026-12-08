@@ -10,6 +10,7 @@ function App() {
   // Each cart item looks like { id, title, price, image, qty }
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
   const handleAddToCart = (product) => {
     setCart((prevCart) => {
@@ -61,6 +62,10 @@ function App() {
   // Derived values: calculated on every render, never stored in state
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const cartTotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  // Derived value: recalculated on every render, never stored in state
+  const filteredProducts = products.filter((product) =>
+    product.title.toLowerCase().includes(search.trim().toLowerCase())
+  );
 
   return (
     <>
@@ -105,9 +110,47 @@ function App() {
               <span className="eyebrow">The collection</span>
               <h2 className="section-title">The desk edit</h2>
             </div>
-            <span className="count">{products.length} products</span>
+            <span className="count">
+              {filteredProducts.length} of {products.length} products
+            </span>
           </div>
-          <ProductGrid products={products} onAddToCart={handleAddToCart} cart={cart} />
+
+          <div className="toolbar">
+            <div className="search">
+              <input
+                type="text"
+                placeholder="Search products, e.g. lamp"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search products"
+              />
+              {search && (
+                <button
+                  className="search-clear"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
+
+          {filteredProducts.length === 0 ? (
+            <div className="no-results">
+              <p className="no-results-title">No products found</p>
+              <p>Nothing matches "{search}". Try a different word.</p>
+              <button className="btn no-results-btn" onClick={() => setSearch("")}>
+                Clear search
+              </button>
+            </div>
+          ) : (
+            <ProductGrid
+              products={filteredProducts}
+              onAddToCart={handleAddToCart}
+              cart={cart}
+            />
+          )}
         </section>
       </main>
       <Cart
