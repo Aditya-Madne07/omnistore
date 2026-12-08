@@ -4,10 +4,12 @@ import Header from "./components/Header";
 import ProductGrid from "./components/ProductGrid";
 import Footer from "./components/Footer";
 import { products } from "./data/products";
+import Cart from "./components/Cart";
 
 function App() {
   // Each cart item looks like { id, title, price, image, qty }
   const [cart, setCart] = useState([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   const handleAddToCart = (product) => {
     setCart((prevCart) => {
@@ -62,7 +64,7 @@ function App() {
 
   return (
     <>
-      <Header cartCount={cartCount} />
+      <Header cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} />
 
       <main>
         <section className="hero">
@@ -108,7 +110,16 @@ function App() {
           <ProductGrid products={products} onAddToCart={handleAddToCart} cart={cart} />
         </section>
       </main>
-
+      <Cart
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        cart={cart}
+        total={cartTotal}
+        onIncrease={handleIncrease}
+        onDecrease={handleDecrease}
+        onRemove={handleRemove}
+        onClear={handleClearCart}
+      />
       <Footer />
     </>
   );

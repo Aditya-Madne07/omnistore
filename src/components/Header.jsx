@@ -1,4 +1,4 @@
-function Header({ cartCount = 0 }) {
+function Header({ cartCount = 0, onCartClick }) {
     return (
         <>
             <div className="announcement">
@@ -22,14 +22,14 @@ function Header({ cartCount = 0 }) {
                         <a href="#products">Plants</a>
                     </nav>
 
-                    <div className="bag">
+                    <button className="bag" onClick={onCartClick} aria-label="Open bag">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M6 7h12l-1 13H7L6 7z" />
                             <path d="M9 7a3 3 0 0 1 6 0" />
                         </svg>
                         <span>Bag</span>
                         <span className="cart-count">{cartCount}</span>
-                    </div>
+                    </button>
                 </div>
             </header>
         </>
