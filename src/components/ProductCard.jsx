@@ -1,4 +1,4 @@
-function ProductCard({ product }) {
+function ProductCard({ product, onAddToCart, inCartQty = 0 }) {
     const formattedPrice = product.price.toLocaleString("en-IN", {
         style: "currency",
         currency: "INR",
@@ -9,6 +9,7 @@ function ProductCard({ product }) {
         <article className="product-card">
             <div className="product-media">
                 {product.onSale && <span className="sale-badge">Sale</span>}
+                {inCartQty > 0 && <span className="in-bag-badge">In bag: {inCartQty}</span>}
                 <img
                     src={product.image}
                     alt={product.title}
@@ -21,6 +22,9 @@ function ProductCard({ product }) {
                 <h3 className="product-title">{product.title}</h3>
                 <p className="product-tagline">{product.tagline}</p>
                 <p className="product-price">{formattedPrice}</p>
+                <button className="add-btn" onClick={() => onAddToCart(product)}>
+                    Add to cart
+                </button>
             </div>
         </article>
     );

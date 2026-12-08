@@ -105,7 +105,7 @@ function App() {
             </div>
             <span className="count">{products.length} products</span>
           </div>
-          <ProductGrid products={products} />
+          <ProductGrid products={products} onAddToCart={handleAddToCart} cart={cart} />
         </section>
       </main>
 
