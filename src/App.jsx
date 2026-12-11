@@ -1,20 +1,50 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 import Header from "./components/Header";
 import ProductGrid from "./components/ProductGrid";
+import ProductSkeleton from "./components/ProductSkeleton";
 import Cart from "./components/Cart";
 import Footer from "./components/Footer";
-import { products } from "./data/products";
+import { fetchDeskProducts } from "./utils/api";
 
 function App() {
   // ---------- State ----------
-  // Each cart item looks like { id, title, price, image, qty }
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [sortBy, setSortBy] = useState("featured");
   const [toast, setToast] = useState(null);
+
+  // ---------- Load products from the API ----------
+  // Runs on first render, and again when "Try again" changes reloadKey
+  useEffect(() => {
+    let ignore = false;
+
+    setLoading(true);
+    setError("");
+
+    fetchDeskProducts()
+      .then((data) => {
+        if (!ignore) setProducts(data);
+      })
+      .catch((err) => {
+        if (!ignore) setError(err.message || "Something went wrong");
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+
+    // Cleanup: ignore results from an outdated request
+    return () => {
+      ignore = true;
+    };
+  }, [reloadKey]);
 
   // ---------- Cart handlers (always return a new array) ----------
   const handleAddToCart = (product) => {
@@ -64,7 +94,7 @@ function App() {
 
   const handleClearCart = () => setCart([]);
 
-  // ---------- Derived values (recalculated on every render, never stored) ----------
+  // ---------- Derived values ----------
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const cartTotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
@@ -79,12 +109,11 @@ function App() {
     return matchesSearch && matchesCategory;
   });
 
-  // Sort a copy so the original array is never changed
   const visibleProducts = [...filteredProducts].sort((a, b) => {
     if (sortBy === "price-asc") return a.price - b.price;
     if (sortBy === "price-desc") return b.price - a.price;
     if (sortBy === "name") return a.title.localeCompare(b.title);
-    return 0; // "featured" keeps the original order
+    return 0;
   });
 
   const handleResetFilters = () => {
@@ -136,70 +165,92 @@ function App() {
               <span className="eyebrow">The collection</span>
               <h2 className="section-title">The desk edit</h2>
             </div>
-            <span className="count">
-              {visibleProducts.length} of {products.length} products
-            </span>
+            {!loading && !error && (
+              <span className="count">
+                {visibleProducts.length} of {products.length} products
+              </span>
+            )}
           </div>
 
-          <div className="chips">
-            {categories.map((category) => (
+          {loading ? (
+            <>
+              <p className="loading-text">Loading products…</p>
+              <ProductSkeleton count={8} />
+            </>
+          ) : error ? (
+            <div className="error-box" role="alert">
+              <p className="no-results-title">Couldn't load products</p>
+              <p>We couldn't reach the store right now ({error}).</p>
               <button
-                key={category}
-                className={`chip ${activeCategory === category ? "active" : ""}`}
-                onClick={() => setActiveCategory(category)}
+                className="btn no-results-btn"
+                onClick={() => setReloadKey((key) => key + 1)}
               >
-                {category}
-              </button>
-            ))}
-          </div>
-
-          <div className="toolbar">
-            <div className="search">
-              <input
-                type="text"
-                placeholder="Search products, e.g. lamp"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                aria-label="Search products"
-              />
-              {search && (
-                <button
-                  className="search-clear"
-                  onClick={() => setSearch("")}
-                  aria-label="Clear search"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
-
-            <select
-              className="sort"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Sort products"
-            >
-              <option value="featured">Sort: Featured</option>
-              <option value="price-asc">Price: Low to high</option>
-              <option value="price-desc">Price: High to low</option>
-              <option value="name">Name: A to Z</option>
-            </select>
-          </div>
-
-          {visibleProducts.length === 0 ? (
-            <div className="no-results">
-              <p className="no-results-title">No products found</p>
-              <p>Nothing matches your search or filter. Try something else.</p>
-              <button className="btn no-results-btn" onClick={handleResetFilters}>
-                Reset filters
+                Try again
               </button>
             </div>
           ) : (
-            <ProductGrid
-              products={visibleProducts}
-              onAddToCart={handleAddToCart}
-              cart={cart}
-            />
+            <>
+              <div className="chips">
+                {categories.map((category) => (
+                  <button
+                    key={category}
+                    className={`chip ${activeCategory === category ? "active" : ""}`}
+                    onClick={() => setActiveCategory(category)}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+
+              <div className="toolbar">
+                <div className="search">
+                  <input
+                    type="text"
+                    placeholder="Search products, e.g. lamp"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    aria-label="Search products"
+                  />
+                  {search && (
+                    <button
+                      className="search-clear"
+                      onClick={() => setSearch("")}
+                      aria-label="Clear search"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+
+                <select
+                  className="sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  aria-label="Sort products"
+                >
+                  <option value="featured">Sort: Featured</option>
+                  <option value="price-asc">Price: Low to high</option>
+                  <option value="price-desc">Price: High to low</option>
+                  <option value="name">Name: A to Z</option>
+                </select>
+              </div>
+
+              {visibleProducts.length === 0 ? (
+                <div className="no-results">
+                  <p className="no-results-title">No products found</p>
+                  <p>Nothing matches your search or filter. Try something else.</p>
+                  <button className="btn no-results-btn" onClick={handleResetFilters}>
+                    Reset filters
+                  </button>
+                </div>
+              ) : (
+                <ProductGrid
+                  products={visibleProducts}
+                  onAddToCart={handleAddToCart}
+                  cart={cart}
+                />
+              )}
+            </>
           )}
         </section>
       </main>
