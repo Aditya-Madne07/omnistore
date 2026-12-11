@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
-import "./App.css";
+import { Routes, Route, useLocation, useSearchParams } from "react-router-dom"; import "./App.css";
 import Header from "./components/Header";
 import ProductGrid from "./components/ProductGrid";
 import ProductSkeleton from "./components/ProductSkeleton";
@@ -24,7 +23,8 @@ function App() {
   const [sortBy, setSortBy] = useState("featured");
   const [toast, setToast] = useState(null);
 
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, search: queryString } = useLocation();
+  const [searchParams] = useSearchParams();
 
   // ---------- Scroll to the top (or to #products) on every page change ----------
   useEffect(() => {
@@ -36,7 +36,12 @@ function App() {
       }
     }
     window.scrollTo(0, 0);
-  }, [pathname, hash]);
+  }, [pathname, hash, queryString]);
+
+  // ---------- Apply ?category=... from header links ----------
+  useEffect(() => {
+    setActiveCategory(searchParams.get("category") || "All");
+  }, [searchParams]);
 
   // ---------- Load products from the API ----------
   useEffect(() => {

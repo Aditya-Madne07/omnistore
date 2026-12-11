@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { API, USD_TO_INR, prettify, normalizeProduct } from "../utils/api";
 import NotFound from "./NotFound";
+import ProductCard from "../components/ProductCard";
 
 const inr = (value) =>
     value.toLocaleString("en-IN", {
@@ -30,6 +31,7 @@ function ProductDetail({ onAddToCart }) {
     const [reloadKey, setReloadKey] = useState(0);
     const [activeImage, setActiveImage] = useState(0);
     const [qty, setQty] = useState(1);
+    const [related, setRelated] = useState([]);
 
     useEffect(() => {
         let ignore = false;
@@ -62,6 +64,29 @@ function ProductDetail({ onAddToCart }) {
             ignore = true;
         };
     }, [id, reloadKey]);
+    // Load "You may also like" once the main product is known
+    useEffect(() => {
+        if (!product) return;
+        let ignore = false;
+
+        fetch(`${API}/products/category/${product.category}?limit=5`)
+            .then((res) => (res.ok ? res.json() : { products: [] }))
+            .then((data) => {
+                if (ignore) return;
+                const others = data.products
+                    .filter((p) => p.id !== product.id)
+                    .slice(0, 4)
+                    .map(normalizeProduct);
+                setRelated(others);
+            })
+            .catch(() => {
+                if (!ignore) setRelated([]);
+            });
+
+        return () => {
+            ignore = true;
+        };
+    }, [product]);
 
     if (loading) {
         return (
@@ -255,6 +280,32 @@ function ProductDetail({ onAddToCart }) {
                     </div>
                 </div>
             )}
+
+            {related.length > 0 && (
+                <div className="related">
+                    <span className="eyebrow">Keep browsing</span>
+                    <h2 className="section-title">You may also like</h2>
+                    <div className="product-grid related-grid">
+                        {related.map((item) => (
+                            <ProductCard
+                                key={item.id}
+                                product={item}
+                                onAddToCart={onAddToCart}
+                            />
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            <div className="sticky-bar">
+                <div>
+                    <p className="sticky-title">{product.title}</p>
+                    <p className="sticky-price">{inr(price)}</p>
+                </div>
+                <button className="btn" onClick={handleAdd} disabled={outOfStock}>
+                    Add to bag
+                </button>
+            </div>
         </section>
     );
 }

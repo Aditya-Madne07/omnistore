@@ -17,10 +17,11 @@ function Header({ cartCount = 0, onCartClick }) {
                     </Link>
 
                     <nav className="nav">
-                        <Link to="/#products">Shop all</Link>
-                        <Link to="/#products">Decor</Link>
-                        <Link to="/#products">Accessories</Link>
-                        <Link to="/#products">Laptops</Link>
+                        <Link to="/?category=All#products">Shop all</Link>
+                        <Link to="/?category=Home%20Decoration#products">Decor</Link>
+                        <Link to="/?category=Mobile%20Accessories#products">Accessories</Link>
+                        <Link to="/?category=Laptops#products">Laptops</Link>
+                        <Link to="/?category=Furniture#products">Furniture</Link>
                     </nav>
 
                     <button className="bag" onClick={onCartClick} aria-label="Open bag">

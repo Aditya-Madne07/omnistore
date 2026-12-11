@@ -1291,3 +1291,61 @@ a.product-media {
     gap: 28px;
   }
 }
+
+/* ---------- Related products ---------- */
+.related {
+  margin-top: 72px;
+}
+
+.related-grid {
+  margin-top: 20px;
+}
+
+/* ---------- Sticky add-to-bag bar (phones only) ---------- */
+.sticky-bar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .detail {
+    padding-bottom: 110px;
+  }
+
+  .sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 -8px 24px rgba(26, 26, 23, 0.08);
+  }
+
+  .sticky-title {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .sticky-price {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .sticky-bar .btn {
+    padding: 12px 22px;
+    border: none;
+    cursor: pointer;
+  }
+}
