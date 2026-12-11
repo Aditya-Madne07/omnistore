@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 function Header({ cartCount = 0, onCartClick }) {
     return (
         <>
@@ -9,17 +11,16 @@ function Header({ cartCount = 0, onCartClick }) {
 
             <header className="header" id="top">
                 <div className="header-inner">
-                    <a href="#top" className="logo">
+                    <Link to="/" className="logo">
                         <span className="logo-mark">D</span>
                         DeskCraft<span className="logo-dot">.</span>
-                    </a>
+                    </Link>
 
                     <nav className="nav">
-                        <a href="#products">Shop all</a>
-                        <a href="#products">Lighting</a>
-                        <a href="#products">Organisers</a>
-                        <a href="#products">Notebooks</a>
-                        <a href="#products">Plants</a>
+                        <Link to="/#products">Shop all</Link>
+                        <Link to="/#products">Decor</Link>
+                        <Link to="/#products">Accessories</Link>
+                        <Link to="/#products">Laptops</Link>
                     </nav>
 
                     <button className="bag" onClick={onCartClick} aria-label="Open bag">
