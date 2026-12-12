@@ -1,69 +1,73 @@
 # DeskCraft (OmniStore)
 
-A React e-commerce storefront for desk setup essentials: lamps, organisers, mats, notebooks and more. Built during the **SkillMe Internship Program** as a 4-week project, growing a little each week.
+A React e-commerce storefront for desk setup essentials. Built during the **SkillMe Internship Program** as a 4-week project, growing a little each week.
 
-> This is a practice store. There are no real payments or orders.
+> This is a practice store. There are no real payments or orders. Product data comes from the free DummyJSON API.
 
 **Live demo:** https://omnistore-mu.vercel.app
 
-## Week 2: Shopping Cart and Search with State
+## Week 3: Real Products, Detail Pages and Routing
 
-- Working shopping cart built with the `useState` hook
-- "Add to cart" on every product: adding the same item again raises its quantity instead of creating a duplicate row
-- Slide-in cart drawer with quantity +/- controls, remove buttons, per-item subtotals and a live total
-- Reducing a quantity to 0 removes the item
-- Header cart count updates instantly
-- Free-delivery progress bar based on the cart total
-- Live search box (controlled input) with a clear button and a "No products found" state
-- Category filter chips that work together with search (stretch goal)
-- Sort dropdown (price low to high, high to low, A to Z)
-- "In bag" badges on cards and an "Added to bag" toast
-- Cart and filter state is never mutated: every update returns a new array
-- Totals and counts are derived values, calculated with `reduce()` on every render and never stored in state
+- Products fetched from the DummyJSON API with `fetch` inside `useEffect`
+- Shimmering skeleton cards while loading, and an error state with a "Try again" button
+- `res.ok` checked before parsing, so HTTP errors show a message instead of a blank screen
+- Client-side routing with React Router: `/` for the shop, `/product/:id` for details, and a 404 page for unknown URLs
+- Detail page built with `useParams`: image gallery, rating, discount and original price, stock status, shipping and warranty info, and customer reviews
+- "You may also like" row fetched by category
+- Header category links that filter the shop using URL query parameters (`useSearchParams`)
+- Sticky add-to-bag bar on mobile, smooth page transitions and scroll-to-top on navigation
+- The Week 2 cart works on every page, and refreshing a detail page on the live site still works (SPA rewrite in `vercel.json`)
 
 ### Screenshots
 
-**Cart drawer**
+**Shop with API products**
 
-![Cart drawer](screenshots/week2-cart.png)
+![Shop grid](screenshots/week3-grid.png)
 
-**Category chips and sorting**
+**Product detail page**
 
-![Filters and sort](screenshots/week2-filters.png)
+![Product detail](screenshots/week3-detail.png)
 
-**Mobile**
+**Reviews and related products**
 
-![Mobile cart](screenshots/week2-mobile.png)
+![Related products](screenshots/week3-related.png)
 
-**Code**
+**Loading skeletons**
 
-![Code view](screenshots/week2-code.png)
+![Loading state](screenshots/week3-loading.png)
+
+**Error state with retry**
+
+![Error state](screenshots/week3-error.png)
+
+**404 page**
+
+![404 page](screenshots/week3-404.png)
+
+**Mobile with sticky bar**
+
+![Mobile detail](screenshots/week3-mobile.png)
+
+## Week 2: Shopping Cart and Search with State
+
+- Working cart with `useState`: adding the same item raises its quantity instead of duplicating it
+- Slide-in cart drawer with quantity controls, remove buttons, subtotals and a live total
+- Free-delivery progress bar, "In bag" badges and an "Added to bag" toast
+- Live search (controlled input), category chips and a sort dropdown
+- State is never mutated, and totals are derived values calculated with `reduce()`
 
 ## Week 1: Product Grid with Components and Props
 
-- Vite + React project set up from scratch
-- Reusable components: `Header`, `ProductCard`, `ProductGrid` and `Footer`
-- Product data kept in a local file (`src/data/products.js`) and rendered with `.map()` and unique `key` props
-- Every card gets its content through props, with no hard-coded product text
-- Responsive CSS Grid layout (4 columns on desktop, down to 2 on phones)
-- Stretch goals done: a `Footer` component and a "Sale" badge for products marked `onSale`
-
-### Screenshots
-
-![Desktop hero](screenshots/desktop.png)
-
-![Desktop product grid](screenshots/desktop-grid.png)
-
-![Mobile view](screenshots/mobile.png)
-
-![Code view](screenshots/code.png)
+- Vite + React project with reusable `Header`, `ProductCard`, `ProductGrid` and `Footer` components
+- Data rendered with `.map()` and unique keys, passed to cards through props
+- Responsive CSS Grid layout and a "Sale" badge
 
 ## Tech stack
 
-- React
-- Vite
-- CSS (Grid, custom properties, responsive media queries)
-- Google Fonts (Inter and Barlow Condensed)
+- React and Vite
+- React Router
+- DummyJSON API
+- CSS (Grid, custom properties, animations, responsive media queries)
 - Deployed on Vercel
 
 ## Project structure
@@ -73,15 +77,18 @@ A React e-commerce storefront for desk setup essentials: lamps, organisers, mats
         Header.jsx
         ProductCard.jsx
         ProductGrid.jsx
+        ProductSkeleton.jsx
         Cart.jsx
         Footer.jsx
-      data/
-        products.js
+      pages/
+        ProductDetail.jsx
+        NotFound.jsx
+      utils/
+        api.js
       App.jsx
       App.css
-      index.css
-    public/
-      images/
+      main.jsx
+    vercel.json
 
 ## Run it locally
 
@@ -92,18 +99,17 @@ A React e-commerce storefront for desk setup essentials: lamps, organisers, mats
 
 ## What I learned
 
-- Breaking a page into small, reusable components
-- Passing data and functions from parent to child with props
-- Storing changing data with `useState` and lifting state up to a shared parent
-- Updating state immutably with `map`, `filter` and the spread operator
-- Calculating derived values like totals instead of storing them
-- Building controlled inputs for search and sort
+- Fetching data with `useEffect`, and why the dependency array matters (a missing one causes an infinite loop)
+- Handling loading, error and not-found states, and checking `response.ok`
+- Client-side routing with `Routes`, `Route`, `Link`, `useParams` and `useSearchParams`
+- Cleaning up effects so an old request never overwrites a newer one
+- Keeping an app working across pages by lifting state to the top
 
 ## Roadmap
 
 - [x] Week 1: Product grid, components and props
 - [x] Week 2: Shopping cart and search with state
-- [ ] Week 3: Real products from an API, detail pages and routing
+- [x] Week 3: Real products from an API, detail pages and routing
 - [ ] Week 4: Global cart with Context, validated checkout and deployment
 
 ## Author
