@@ -1,3 +1,5 @@
+import { useCart } from "../context/CartContext";
+
 const FREE_DELIVERY_AT = 999;
 
 function formatPrice(value) {
@@ -8,34 +10,36 @@ function formatPrice(value) {
     });
 }
 
-function Cart({
-    isOpen,
-    onClose,
-    cart,
-    total,
-    onIncrease,
-    onDecrease,
-    onRemove,
-    onClear,
-}) {
-    // Derived values: calculated from props on every render
-    const remaining = Math.max(0, FREE_DELIVERY_AT - total);
-    const progress = Math.min(100, (total / FREE_DELIVERY_AT) * 100);
+function Cart() {
+    const {
+        cart,
+        cartTotal,
+        isCartOpen,
+        closeCart,
+        increaseQty,
+        decreaseQty,
+        removeFromCart,
+        clearCart,
+    } = useCart();
+
+    // Derived values: calculated on every render
+    const remaining = Math.max(0, FREE_DELIVERY_AT - cartTotal);
+    const progress = Math.min(100, (cartTotal / FREE_DELIVERY_AT) * 100);
 
     return (
         <>
             <div
-                className={`cart-overlay ${isOpen ? "open" : ""}`}
-                onClick={onClose}
+                className={`cart-overlay ${isCartOpen ? "open" : ""}`}
+                onClick={closeCart}
             />
 
             <aside
-                className={`cart-drawer ${isOpen ? "open" : ""}`}
-                aria-hidden={!isOpen}
+                className={`cart-drawer ${isCartOpen ? "open" : ""}`}
+                aria-hidden={!isCartOpen}
             >
                 <div className="cart-head">
                     <h2>Your bag</h2>
-                    <button className="cart-close" onClick={onClose} aria-label="Close bag">
+                    <button className="cart-close" onClick={closeCart} aria-label="Close bag">
                         ✕
                     </button>
                 </div>
@@ -44,7 +48,7 @@ function Cart({
                     <div className="cart-empty">
                         <p className="cart-empty-title">Your bag is empty</p>
                         <p>Add something for your desk and it will show up here.</p>
-                        <button className="btn" onClick={onClose}>
+                        <button className="btn" onClick={closeCart}>
                             Keep shopping
                         </button>
                     </div>
@@ -74,14 +78,14 @@ function Cart({
 
                                         <div className="qty">
                                             <button
-                                                onClick={() => onDecrease(item.id)}
+                                                onClick={() => decreaseQty(item.id)}
                                                 aria-label={`Decrease ${item.title}`}
                                             >
                                                 −
                                             </button>
                                             <span>{item.qty}</span>
                                             <button
-                                                onClick={() => onIncrease(item.id)}
+                                                onClick={() => increaseQty(item.id)}
                                                 aria-label={`Increase ${item.title}`}
                                             >
                                                 +
@@ -95,7 +99,7 @@ function Cart({
                                         </p>
                                         <button
                                             className="cart-remove"
-                                            onClick={() => onRemove(item.id)}
+                                            onClick={() => removeFromCart(item.id)}
                                         >
                                             Remove
                                         </button>
@@ -107,12 +111,12 @@ function Cart({
                         <div className="cart-foot">
                             <div className="cart-total">
                                 <span>Total</span>
-                                <strong>{formatPrice(total)}</strong>
+                                <strong>{formatPrice(cartTotal)}</strong>
                             </div>
                             <button className="btn btn-full" disabled>
-                                Checkout (coming in Week 4)
+                                Checkout (next step)
                             </button>
-                            <button className="cart-clear" onClick={onClear}>
+                            <button className="cart-clear" onClick={clearCart}>
                                 Clear bag
                             </button>
                         </div>

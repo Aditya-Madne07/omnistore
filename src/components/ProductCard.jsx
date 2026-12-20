@@ -1,6 +1,12 @@
 import { Link } from "react-router-dom";
+import { useCart } from "../context/CartContext";
 
-function ProductCard({ product, onAddToCart, inCartQty = 0 }) {
+function ProductCard({ product }) {
+    const { cart, addToCart } = useCart();
+
+    const inCart = cart.find((item) => item.id === product.id);
+    const inCartQty = inCart ? inCart.qty : 0;
+
     const formattedPrice = product.price.toLocaleString("en-IN", {
         style: "currency",
         currency: "INR",
@@ -31,7 +37,7 @@ function ProductCard({ product, onAddToCart, inCartQty = 0 }) {
                 </h3>
                 <p className="product-tagline">{product.tagline}</p>
                 <p className="product-price">{formattedPrice}</p>
-                <button className="add-btn" onClick={() => onAddToCart(product)}>
+                <button className="add-btn" onClick={() => addToCart(product)}>
                     Add to cart
                 </button>
             </div>

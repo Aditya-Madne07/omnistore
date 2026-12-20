@@ -1,19 +1,11 @@
 import ProductCard from "./ProductCard";
 
-function ProductGrid({ products, onAddToCart, cart }) {
+function ProductGrid({ products }) {
     return (
         <div className="product-grid">
-            {products.map((product) => {
-                const inCart = cart.find((item) => item.id === product.id);
-                return (
-                    <ProductCard
-                        key={product.id}
-                        product={product}
-                        onAddToCart={onAddToCart}
-                        inCartQty={inCart ? inCart.qty : 0}
-                    />
-                );
-            })}
+            {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+            ))}
         </div>
     );
 }

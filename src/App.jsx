@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Routes, Route, useLocation, useSearchParams } from "react-router-dom"; import "./App.css";
+import { Routes, Route, useLocation, useSearchParams } from "react-router-dom";
+import "./App.css";
 import Header from "./components/Header";
 import ProductGrid from "./components/ProductGrid";
 import ProductSkeleton from "./components/ProductSkeleton";
@@ -8,21 +9,20 @@ import Footer from "./components/Footer";
 import ProductDetail from "./pages/ProductDetail";
 import NotFound from "./pages/NotFound";
 import { fetchDeskProducts } from "./utils/api";
+import { useCart } from "./context/CartContext";
 
 function App() {
-  // ---------- State ----------
+  // ---------- State (the cart now lives in CartContext) ----------
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
-  const [cart, setCart] = useState([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [sortBy, setSortBy] = useState("featured");
-  const [toast, setToast] = useState(null);
 
+  const { toast } = useCart();
   const { pathname, hash, search: queryString } = useLocation();
   const [searchParams] = useSearchParams();
 
@@ -66,58 +66,7 @@ function App() {
     };
   }, [reloadKey]);
 
-  // ---------- Cart handlers (always return a new array) ----------
-  const handleAddToCart = (product) => {
-    setCart((prevCart) => {
-      const existing = prevCart.find((item) => item.id === product.id);
-
-      if (existing) {
-        return prevCart.map((item) =>
-          item.id === product.id ? { ...item, qty: item.qty + 1 } : item
-        );
-      }
-
-      return [
-        ...prevCart,
-        {
-          id: product.id,
-          title: product.title,
-          price: product.price,
-          image: product.image,
-          qty: 1,
-        },
-      ];
-    });
-
-    setToast({ id: Date.now(), text: `${product.title} added to your bag` });
-  };
-
-  const handleIncrease = (id) => {
-    setCart((prevCart) =>
-      prevCart.map((item) =>
-        item.id === id ? { ...item, qty: item.qty + 1 } : item
-      )
-    );
-  };
-
-  const handleDecrease = (id) => {
-    setCart((prevCart) =>
-      prevCart
-        .map((item) => (item.id === id ? { ...item, qty: item.qty - 1 } : item))
-        .filter((item) => item.qty > 0)
-    );
-  };
-
-  const handleRemove = (id) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== id));
-  };
-
-  const handleClearCart = () => setCart([]);
-
   // ---------- Derived values ----------
-  const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
-  const cartTotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-
   const categories = ["All", ...new Set(products.map((p) => p.category))];
 
   const filteredProducts = products.filter((product) => {
@@ -262,11 +211,7 @@ function App() {
                 </button>
               </div>
             ) : (
-              <ProductGrid
-                products={visibleProducts}
-                onAddToCart={handleAddToCart}
-                cart={cart}
-              />
+              <ProductGrid products={visibleProducts} />
             )}
           </>
         )}
@@ -276,29 +221,17 @@ function App() {
 
   return (
     <>
-      <Header cartCount={cartCount} onCartClick={() => setIsCartOpen(true)} />
+      <Header />
 
       <main>
         <Routes>
           <Route path="/" element={homePage} />
-          <Route
-            path="/product/:id"
-            element={<ProductDetail onAddToCart={handleAddToCart} />}
-          />
+          <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
 
-      <Cart
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        cart={cart}
-        total={cartTotal}
-        onIncrease={handleIncrease}
-        onDecrease={handleDecrease}
-        onRemove={handleRemove}
-        onClear={handleClearCart}
-      />
+      <Cart />
 
       {toast && (
         <div key={toast.id} className="toast" role="status">

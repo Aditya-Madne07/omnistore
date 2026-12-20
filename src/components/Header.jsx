@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
+import { useCart } from "../context/CartContext";
 
-function Header({ cartCount = 0, onCartClick }) {
+function Header() {
+    const { cartCount, openCart } = useCart();
+
     return (
         <>
             <div className="announcement">
@@ -24,7 +27,7 @@ function Header({ cartCount = 0, onCartClick }) {
                         <Link to="/?category=Furniture#products">Furniture</Link>
                     </nav>
 
-                    <button className="bag" onClick={onCartClick} aria-label="Open bag">
+                    <button className="bag" onClick={openCart} aria-label="Open bag">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M6 7h12l-1 13H7L6 7z" />
                             <path d="M9 7a3 3 0 0 1 6 0" />
