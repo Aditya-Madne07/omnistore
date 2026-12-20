@@ -10,6 +10,8 @@ import ProductDetail from "./pages/ProductDetail";
 import NotFound from "./pages/NotFound";
 import { fetchDeskProducts } from "./utils/api";
 import { useCart } from "./context/CartContext";
+import Checkout from "./pages/Checkout";
+import OrderPlaced from "./pages/OrderPlaced";
 
 function App() {
   // ---------- State (the cart now lives in CartContext) ----------
@@ -227,6 +229,8 @@ function App() {
         <Routes>
           <Route path="/" element={homePage} />
           <Route path="/product/:id" element={<ProductDetail />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/order-placed" element={<OrderPlaced />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

@@ -1,4 +1,5 @@
 import { useCart } from "../context/CartContext";
+import { Link } from "react-router-dom";
 
 const FREE_DELIVERY_AT = 999;
 
@@ -113,9 +114,9 @@ function Cart() {
                                 <span>Total</span>
                                 <strong>{formatPrice(cartTotal)}</strong>
                             </div>
-                            <button className="btn btn-full" disabled>
-                                Checkout (next step)
-                            </button>
+                            <Link to="/checkout" className="btn btn-full" onClick={closeCart}>
+                                Checkout
+                            </Link>
                             <button className="cart-clear" onClick={clearCart}>
                                 Clear bag
                             </button>

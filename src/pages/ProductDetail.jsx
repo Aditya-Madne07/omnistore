@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { API, USD_TO_INR, prettify, normalizeProduct } from "../utils/api";
 import NotFound from "./NotFound";
 import ProductCard from "../components/ProductCard";
+import { useCart } from "../context/CartContext";
 
 const inr = (value) =>
     value.toLocaleString("en-IN", {
@@ -21,7 +22,8 @@ function Stars({ rating }) {
     );
 }
 
-function ProductDetail({ onAddToCart }) {
+function ProductDetail() {
+    const { addToCart } = useCart();
     const { id } = useParams(); // reads :id from the URL
 
     const [product, setProduct] = useState(null);
@@ -136,7 +138,7 @@ function ProductDetail({ onAddToCart }) {
 
     const handleAdd = () => {
         const item = normalizeProduct(product);
-        for (let i = 0; i < qty; i++) onAddToCart(item);
+        for (let i = 0; i < qty; i++) addToCart(item);;
     };
 
     return (
@@ -287,11 +289,7 @@ function ProductDetail({ onAddToCart }) {
                     <h2 className="section-title">You may also like</h2>
                     <div className="product-grid related-grid">
                         {related.map((item) => (
-                            <ProductCard
-                                key={item.id}
-                                product={item}
-                                onAddToCart={onAddToCart}
-                            />
+                            <ProductCard key={item.id} product={item} />
                         ))}
                     </div>
                 </div>
