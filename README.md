@@ -6,66 +6,55 @@ A React e-commerce storefront for desk setup essentials. Built during the **Skil
 
 **Live demo:** https://omnistore-mu.vercel.app
 
-## Week 3: Real Products, Detail Pages and Routing
+## Week 4: Global Cart with Context and Checkout
 
-- Products fetched from the DummyJSON API with `fetch` inside `useEffect`
-- Shimmering skeleton cards while loading, and an error state with a "Try again" button
-- `res.ok` checked before parsing, so HTTP errors show a message instead of a blank screen
-- Client-side routing with React Router: `/` for the shop, `/product/:id` for details, and a 404 page for unknown URLs
-- Detail page built with `useParams`: image gallery, rating, discount and original price, stock status, shipping and warranty info, and customer reviews
-- "You may also like" row fetched by category
-- Header category links that filter the shop using URL query parameters (`useSearchParams`)
-- Sticky add-to-bag bar on mobile, smooth page transitions and scroll-to-top on navigation
-- The Week 2 cart works on every page, and refreshing a detail page on the live site still works (SPA rewrite in `vercel.json`)
+- Cart moved into **React Context** (`CartContext` and `CartProvider`) with a `useCart()` hook, so no component receives cart data or functions through props
+- Cart saved to **localStorage** and loaded with a lazy `useState`, so it survives a page refresh
+- `/checkout` page with a controlled form for name, phone, address and pincode
+- Validation on submit: required fields, a 10-digit phone number and a 6-digit pincode, with an error message next to each field
+- Live order summary with a coupon field (`SKILLME10` gives 10% off) and a delivery fee that is free above ₹999
+- A valid order clears the cart and shows an "Order placed" page with a generated order number and an estimated delivery date (no real payment)
+- Deployed on Vercel, with a rewrite so refreshing any route works
 
 ### Screenshots
 
-**Shop with API products**
+**Validation errors**
 
-![Shop grid](screenshots/week3-grid.png)
+![Validation](screenshots/week4-validation.png)
 
-**Product detail page**
+**Checkout with coupon**
 
-![Product detail](screenshots/week3-detail.png)
+![Checkout](screenshots/week4-checkout.png)
 
-**Reviews and related products**
+**Order placed**
 
-![Related products](screenshots/week3-related.png)
+![Order placed](screenshots/week4-order.png)
 
-**Loading skeletons**
+**Cart drawer**
 
-![Loading state](screenshots/week3-loading.png)
+![Cart](screenshots/week4-cart.png)
 
-**Error state with retry**
+## Week 3: Real Products, Detail Pages and Routing
 
-![Error state](screenshots/week3-error.png)
-
-**404 page**
-
-![404 page](screenshots/week3-404.png)
-
-**Mobile with sticky bar**
-
-![Mobile detail](screenshots/week3-mobile.png)
+- Products fetched from the DummyJSON API with `fetch` inside `useEffect`, with skeleton loaders and an error state with "Try again"
+- React Router: `/`, `/product/:id` and a 404 page
+- Detail page with gallery, rating, discount, stock, reviews and a "You may also like" row
+- Category links that filter the shop through URL query parameters
 
 ## Week 2: Shopping Cart and Search with State
 
-- Working cart with `useState`: adding the same item raises its quantity instead of duplicating it
-- Slide-in cart drawer with quantity controls, remove buttons, subtotals and a live total
-- Free-delivery progress bar, "In bag" badges and an "Added to bag" toast
-- Live search (controlled input), category chips and a sort dropdown
-- State is never mutated, and totals are derived values calculated with `reduce()`
+- Cart with `useState`, quantity controls, remove buttons, a live total and a free-delivery bar
+- Live search, category chips, sorting, "In bag" badges and an "Added to bag" toast
 
 ## Week 1: Product Grid with Components and Props
 
-- Vite + React project with reusable `Header`, `ProductCard`, `ProductGrid` and `Footer` components
-- Data rendered with `.map()` and unique keys, passed to cards through props
-- Responsive CSS Grid layout and a "Sale" badge
+- Reusable `Header`, `ProductCard`, `ProductGrid` and `Footer` components rendered with `.map()` and keys
 
 ## Tech stack
 
 - React and Vite
 - React Router
+- React Context and localStorage
 - DummyJSON API
 - CSS (Grid, custom properties, animations, responsive media queries)
 - Deployed on Vercel
@@ -80,8 +69,12 @@ A React e-commerce storefront for desk setup essentials. Built during the **Skil
         ProductSkeleton.jsx
         Cart.jsx
         Footer.jsx
+      context/
+        CartContext.jsx
       pages/
         ProductDetail.jsx
+        Checkout.jsx
+        OrderPlaced.jsx
         NotFound.jsx
       utils/
         api.js
@@ -99,18 +92,18 @@ A React e-commerce storefront for desk setup essentials. Built during the **Skil
 
 ## What I learned
 
-- Fetching data with `useEffect`, and why the dependency array matters (a missing one causes an infinite loop)
-- Handling loading, error and not-found states, and checking `response.ok`
-- Client-side routing with `Routes`, `Route`, `Link`, `useParams` and `useSearchParams`
-- Cleaning up effects so an old request never overwrites a newer one
-- Keeping an app working across pages by lifting state to the top
+- Sharing state across pages with `createContext` and `useContext`, and why it beats passing props down several levels
+- Saving state with `useEffect` and reading it back with a lazy `useState` initialiser
+- Building a controlled form and validating it with clear, field-level errors
+- Deriving values (totals, discount, delivery) instead of storing them
+- Deploying a single-page app and making routes survive a refresh
 
 ## Roadmap
 
 - [x] Week 1: Product grid, components and props
 - [x] Week 2: Shopping cart and search with state
 - [x] Week 3: Real products from an API, detail pages and routing
-- [ ] Week 4: Global cart with Context, validated checkout and deployment
+- [x] Week 4: Global cart with Context, validated checkout and deployment
 
 ## Author
 
