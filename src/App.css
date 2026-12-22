@@ -1650,3 +1650,22 @@ a.product-media {
     position: static;
   }
 }
+
+/* ---------- Bag count bump ---------- */
+.cart-count {
+  animation: bump 0.35s ease;
+}
+
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+
+  45% {
+    transform: scale(1.4);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}

@@ -33,7 +33,7 @@ function Header() {
                             <path d="M9 7a3 3 0 0 1 6 0" />
                         </svg>
                         <span>Bag</span>
-                        <span className="cart-count">{cartCount}</span>
+                        <span className="cart-count" key={cartCount}>{cartCount}</span>
                     </button>
                 </div>
             </header>
